@@ -162,8 +162,8 @@ Curlish has no server, analytics or accounts. Requests go only to the address yo
 | `storage` | To keep your history and saved requests on this computer |
 | `debugger` | To override responses. Used only in tabs where you turn overrides on |
 | `cookies` (optional) | Requested the first time you press **Refresh login** |
-| `clipboardWrite` | For the copy buttons |
 
+- The full [privacy policy](PRIVACY.md) lists what is stored and how to delete it.
 - Only cookies shown in the editor are sent. Your browser's own cookies are added only when you press **Refresh login**.
 - History, saved requests and overrides are stored unencrypted and can include tokens. **Clear** removes the history.
 

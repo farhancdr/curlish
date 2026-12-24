@@ -6,7 +6,8 @@
   "scripts": {
     "build": "node build.js && tsc",
     "dev": "node build.js && tsc --watch",
-    "test": "node --test tests/*.test.js"
+    "test": "node --test tests/*.test.js",
+    "package": "npm run build && rm -f curlish-store.zip && cd dist && zip -qr ../curlish-store.zip ."
   },
   "devDependencies": {
     "@types/chrome": "^0.3.10",
