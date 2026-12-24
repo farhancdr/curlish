@@ -19,7 +19,7 @@ A small, private request editor that lives in Chrome.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/editor-dark.png">
-  <img src="docs/images/editor-light.png" alt="The Curlish editor with a POST request on the left and its formatted JSON response on the right">
+  <img src="docs/images/editor-light.png" alt="The Curlish editor with saved requests in the sidebar, a POST request in the middle and its formatted JSON response on the right">
 </picture>
 
 </div>
@@ -98,6 +98,8 @@ Values are matched by name and site, and cookies you added yourself are kept.
 
 In the **Curlish** tab in DevTools, right-click a request and choose **Override response**. Edit the status, body or
 headers and save, then reload the page. The page gets your version until you turn it off.
+
+<img src="docs/images/override.png" width="554" alt="The override editor in DevTools, giving a POST request a 402 card declined response">
 
 - **The server isn't contacted** for an overridden request, so testing an error on `POST /orders` creates no order.
 - Use `*` in the URL to match any text, such as `https://api.example.com/users/*`. A method of `*` matches all methods.
