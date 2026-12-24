@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { requestForUrl } from '../src/open.js';
+import { requestForUrl } from '../src/lib/open.ts';
 
 const entry = (method, url, text) => ({ request: { method, url, headers: [], postData: text && { text } } });
 

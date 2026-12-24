@@ -1,45 +1,51 @@
-import { toCurl } from './src/curl.js';
-import { $, copyText, el, toast } from './src/dom.js';
-import { openRequest } from './src/open.js';
-import { fromHar } from './src/request.js';
+import type { Entry } from 'har-format';
+import type { RequestSource } from './devtools.ts';
+import { toCurl } from './lib/curl.ts';
+import { $, copyText, el, messageOf, toast } from './lib/dom.ts';
+import { openRequest } from './lib/open.ts';
+import { fromHar } from './lib/request.ts';
 
-let source;
+let source: RequestSource;
 let queued = false;
 
 // `_resourceType` is what Chrome calls it: fetch, xhr, script, image and so on.
-const typeOf = (entry) => entry._resourceType ?? '';
-const isApi = (entry) => /^(fetch|xhr)$/i.test(typeOf(entry));
+const typeOf = (entry: Entry) => entry._resourceType ?? '';
+const isApi = (entry: Entry) => /^(fetch|xhr)$/i.test(typeOf(entry));
 
-async function openInEditor(entry) {
-  try { await openRequest(fromHar(entry)); } catch (error) { toast(`Couldn't open the request: ${error.message}`); }
+async function openInEditor(entry: Entry): Promise<void> {
+  try { await openRequest(fromHar(entry)); } catch (error) { toast(`Couldn't open the request: ${messageOf(error)}`); }
 }
 
-const ACTIONS = {
+const ACTIONS: Record<string, (entry: Entry) => Promise<void>> = {
   'Edit and repeat': openInEditor,
   'Copy as cURL': async (entry) => { await copyText(toCurl(fromHar(entry))); toast('cURL copied'); },
   'Copy URL': async (entry) => { await copyText(entry.request.url); toast('URL copied'); },
 };
 
-function openMenu(entry, row, x, y) {
+function openMenu(entry: Entry, row: HTMLElement, x: number, y: number): void {
   closeMenu();
   row.classList.add('active');
   const menu = $('#menu');
-  menu.replaceChildren(...Object.entries(ACTIONS).map(([label, action]) => el('button', {
+  const items = Object.entries(ACTIONS).map(([label, action]) => el('button', {
     role: 'menuitem', onclick: () => { closeMenu(); action(entry); },
-  }, label)));
+  }, label));
+  menu.replaceChildren(...items);
   menu.hidden = false;
   menu.style.left = `${Math.max(0, Math.min(x, innerWidth - menu.offsetWidth - 4))}px`;
   menu.style.top = `${Math.max(0, Math.min(y, innerHeight - menu.offsetHeight - 4))}px`;
-  menu.firstChild.focus();
+  items[0]?.focus();
 }
 function closeMenu() {
   $('#menu').hidden = true;
   document.querySelector('tr.active')?.classList.remove('active');
 }
 
-const rows = new WeakMap(); // reuse rows, so hovering and focus survive new requests arriving
-function rowFor(entry) {
-  if (rows.has(entry)) return rows.get(entry);
+const focusElement = (node?: Element | null) => { if (node instanceof HTMLElement) node.focus(); };
+
+const rows = new WeakMap<Entry, HTMLElement>(); // reuse rows, so hovering and focus survive new requests arriving
+function rowFor(entry: Entry): HTMLElement {
+  const existing = rows.get(entry);
+  if (existing) return existing;
   const { request, response, time } = entry;
   const status = response.status;
   const row = el('tr', { tabIndex: 0, title: request.url },
@@ -58,8 +64,8 @@ function rowFor(entry) {
   row.addEventListener('keydown', (e) => {
     if (e.target !== row) return;
     if (e.key === 'Enter') openInEditor(entry);
-    if (e.key === 'ArrowDown') row.nextElementSibling?.focus();
-    if (e.key === 'ArrowUp') row.previousElementSibling?.focus();
+    if (e.key === 'ArrowDown') focusElement(row.nextElementSibling);
+    if (e.key === 'ArrowUp') focusElement(row.previousElementSibling);
   });
   rows.set(entry, row);
   return row;
@@ -67,13 +73,13 @@ function rowFor(entry) {
 
 function render() {
   queued = false;
-  const filter = $('#filter').value.trim().toLowerCase();
-  const apiOnly = $('#api-only').checked;
+  const filter = $<HTMLInputElement>('#filter').value.trim().toLowerCase();
+  const apiOnly = $<HTMLInputElement>('#api-only').checked;
   const shown = source.entries.filter((e) => (!apiOnly || isApi(e))
     && `${e.request.method} ${e.request.url}`.toLowerCase().includes(filter));
   const list = $('#list');
   const wanted = shown.map(rowFor);
-  const keep = new Set(wanted);
+  const keep = new Set<Element>(wanted);
   [...list.children].forEach((row) => { if (!keep.has(row)) row.remove(); });
   wanted.forEach((row, i) => { if (list.children[i] !== row) list.insertBefore(row, list.children[i] ?? null); });
   $('#count').textContent = `${shown.length} of ${source.entries.length} requests`;
@@ -86,23 +92,27 @@ function queueRender() {
   if (!queued) { queued = true; setTimeout(render, 50); }
 }
 
-function start() {
+function start(): void {
+  if (!window.curlishSource) return;
   source = window.curlishSource;
   source.onChange = queueRender;
   $('#filter').addEventListener('input', render);
   $('#api-only').addEventListener('change', render);
-  $('#preserve').addEventListener('change', (e) => { source.preserve = e.target.checked; });
+  const preserve = $<HTMLInputElement>('#preserve');
+  preserve.addEventListener('change', () => { source.preserve = preserve.checked; });
   $('#clear').addEventListener('click', () => { source.entries.length = 0; render(); });
   render();
 }
 
-document.addEventListener('click', (e) => { if (!e.target.closest('#menu')) closeMenu(); });
+document.addEventListener('click', (e) => { if (!(e.target instanceof Element && e.target.closest('#menu'))) closeMenu(); });
 document.addEventListener('scroll', closeMenu, true);
 window.addEventListener('blur', closeMenu);
 $('#menu').addEventListener('keydown', (e) => {
   if (e.key === 'Escape') closeMenu();
-  const step = { ArrowDown: 'nextElementSibling', ArrowUp: 'previousElementSibling' }[e.key];
-  if (step) { e.preventDefault(); document.activeElement[step]?.focus(); }
+  if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+  e.preventDefault();
+  const current = document.activeElement;
+  focusElement(e.key === 'ArrowDown' ? current?.nextElementSibling : current?.previousElementSibling);
 });
 
 if (window.curlishSource) start();

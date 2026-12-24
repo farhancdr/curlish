@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="icons/128.png" alt="Curlish icon" width="88">
+<img src="public/icons/128.png" alt="Curlish icon" width="88">
 
 # Curlish
 
@@ -9,8 +9,8 @@
 A small, private request editor that lives in Chrome.
 
 ![Manifest V3](https://img.shields.io/badge/Chrome-Manifest_V3-0b7a70)
-![Dependencies: none](https://img.shields.io/badge/dependencies-none-0b7a70)
-![Build step: none](https://img.shields.io/badge/build_step-none-0b7a70)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-0b7a70)
+![Runtime dependencies: none](https://img.shields.io/badge/runtime_dependencies-none-0b7a70)
 [![License: MIT](https://img.shields.io/badge/license-MIT-0b7a70)](LICENSE)
 
 [Install](#install) · [Usage](#usage) · [Privacy](#privacy-and-permissions) · [Limitations](#limitations) · [Development](#development)
@@ -31,20 +31,25 @@ A small, private request editor that lives in Chrome.
 - **Works from the Network tab:** right-click a request and choose *Open using Curlish*.
 - **Sends what you see**, including headers web pages can't set, such as `Cookie`, `Origin` and `User-Agent`.
 - **Formats JSON** without rounding large numbers, so 64-bit IDs stay exact.
+- **Saves requests** by name, in folders, so you can run them again next week.
+- **Refreshes expired logins** with the current cookies and token from your browser.
 - **Copies back to cURL** after your changes.
 - **Keeps a local history** of your last 50 requests.
 - **Follows your light or dark theme.**
 
 ## Install
 
-Curlish isn't on the Chrome Web Store, so load it from source. It needs Chrome 116 or later.
+Curlish isn't on the Chrome Web Store, so build it from source. You need Chrome 116 or later and Node.js 24 or later.
 
-1. Get the code:
+1. Get the code and build it:
    ```bash
    git clone https://github.com/farhancdr/curlish.git
+   cd curlish
+   npm install
+   npm run build
    ```
 2. Open `chrome://extensions` and turn on **Developer mode**.
-3. Click **Load unpacked** and choose the `curlish` folder.
+3. Click **Load unpacked** and choose the **`dist`** folder inside `curlish`.
 4. If DevTools was already open, close and reopen it.
 
 ## Usage
@@ -74,6 +79,20 @@ Change anything, then press **Send** or <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>En
 > Chrome tells Curlish only the URL you clicked in the Network tab. If several different requests used that URL,
 > the latest one opens, with a note. The Curlish tab always opens the exact request you pick.
 
+### Save a request
+
+Press **Save**, or <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>S</kbd>, and give it a name and an optional folder. An open
+request is marked *edited* until you save it again. To rename, move or delete it, open it and press **Save**.
+
+### Refresh an expired login
+
+Press **Refresh login** in the Cookies or Auth tab. It's also offered when a response is `401` or `403`.
+
+- **Cookies** come from your browser, so just be signed in to the site.
+- **Tokens** come from requests DevTools has recorded. Keep DevTools open on the site while it loads some data.
+
+Values are matched by name and site, and cookies you added yourself are kept.
+
 ## Privacy and permissions
 
 Curlish has no server, analytics or accounts. Requests go only to the address you send them to.
@@ -82,11 +101,12 @@ Curlish has no server, analytics or accounts. Requests go only to the address yo
 | --- | --- |
 | Access to all sites | To call any API without CORS blocking it |
 | `declarativeNetRequestWithHostAccess` | To set headers such as `Cookie` and `Origin` on requests you send |
-| `storage` | To keep your history on this computer |
+| `storage` | To keep your history and saved requests on this computer |
+| `cookies` (optional) | Requested the first time you press **Refresh login** |
 | `clipboardWrite` | For the copy buttons |
 
-- Only cookies shown in the editor are sent. Your browser's own cookies are never added.
-- History is stored unencrypted and can include tokens. **Clear** removes it.
+- Only cookies shown in the editor are sent. Your browser's own cookies are added only when you press **Refresh login**.
+- History and saved requests are stored unencrypted and can include tokens. **Clear** removes the history.
 
 > [!TIP]
 > A repeated request can carry your logged-in session. Check it for tokens before sharing it as cURL.
@@ -100,21 +120,31 @@ Curlish has no server, analytics or accounts. Requests go only to the address yo
 
 ## Development
 
-Plain JavaScript modules, with nothing to install or build. After a change, press the reload icon on the
-extension's card in `chrome://extensions`. Run the tests with a recent version of Node.js:
+Strict TypeScript, compiled by `tsc` alone: no bundler, no framework, and nothing third-party in the extension itself.
 
-```bash
-npm test
-```
-
-| Path | What it does |
+| Command | What it does |
 | --- | --- |
-| `src/curl.js` | Reads and writes cURL commands |
-| `src/request.js` | The request model, shared by everything else |
-| `src/send.js` | Sends requests and sets restricted headers |
-| `src/open.js` | Hands requests from DevTools to the editor |
-| `editor.*` | The full-page editor |
-| `devtools.*`, `panel.*` | Request recording and the DevTools tab |
+| `npm run build` | Type-checks and creates a fresh `dist/` |
+| `npm run dev` | Builds, then recompiles scripts as you edit. Restart it after changing `public/`. |
+| `npm test` | Runs the unit tests, directly on the TypeScript source |
+
+After a build, press the reload icon on the extension's card in `chrome://extensions`. If you changed DevTools code,
+also close and reopen DevTools.
+
+| Path | What it holds |
+| --- | --- |
+| `public/` | Manifest, HTML, CSS and icons, copied to `dist/` as they are |
+| `src/editor.ts` | The full-page editor |
+| `src/devtools.ts`, `src/panel.ts` | Request recording and the DevTools tab |
+| `src/background.ts` | Opens editor tabs |
+| `src/lib/request.ts` | The request model and types, shared by everything else |
+| `src/lib/curl.ts` | Reads and writes cURL commands |
+| `src/lib/send.ts` | Sends requests and sets restricted headers |
+| `src/lib/login.ts` | Finds current cookies and tokens |
+| `src/lib/saved.ts`, `src/lib/history.ts` | Saved requests and history |
+| `src/lib/open.ts`, `src/lib/messages.ts` | Hand requests from DevTools to the editor |
+| `src/lib/dom.ts` | Small helpers for building the page |
+| `dist/` | The built extension. Generated, so don't edit it. |
 
 Bug reports and ideas are welcome in [Issues](https://github.com/farhancdr/curlish/issues). For a cURL command that
 isn't read correctly, include the command with any tokens removed.

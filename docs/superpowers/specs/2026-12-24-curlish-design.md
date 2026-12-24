@@ -10,13 +10,19 @@ Also pick up any network request from the current page and repeat it with change
 - Paste only, via Chrome's "Copy as cURL": works too, but takes more steps on its own.
 
 **Design**
-- Plain JavaScript modules, Manifest V3, no build step, no dependencies.
-- `src/request.js` request model (URL/params, bodies, HAR import, headers to send). Pure, tested.
-- `src/curl.js` cURL parser (bash and Windows cmd quoting) and generator. Pure, tested.
-- `src/send.js` sends with `fetch`; headers fetch forbids (Cookie, Origin, ...) are set by a temporary
+- Strict TypeScript modules, Manifest V3. `tsc` compiles `src/` and `public/` is copied, both into `dist/`.
+  No bundler, framework or runtime dependencies.
+- `src/lib/request.ts` request model (URL/params, bodies, HAR import, headers to send). Pure, tested.
+- `src/lib/curl.ts` cURL parser (bash and Windows cmd quoting) and generator. Pure, tested.
+- `src/lib/send.ts` sends with `fetch`; headers fetch forbids (Cookie, Origin, ...) are set by a temporary
   declarativeNetRequest rule limited to this tab and the target origin.
 - `editor.*` full-page editor; `devtools.*` and `panel.*` capture and list requests.
-- The browser's own cookies are never attached; only cookies shown in the editor are sent.
+- Only cookies shown in the editor are sent. The browser's own are added only by **Refresh login**.
 - History stays in `chrome.storage.local` and can be cleared.
 
-**Non-goals.** Collections, environments, sync, accounts, proxy/TLS options.
+**Added in 1.1**
+- Saved requests: a name plus one optional folder, in `chrome.storage.local`. No nested folders.
+- Refresh login: reads cookies for the URL and asks open DevTools windows for the newest login headers sent to the
+  same origin. Considered recording tokens in the background instead; rejected so that nothing is collected unasked.
+
+**Non-goals.** Environments, sync, accounts, proxy/TLS options.

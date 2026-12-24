@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { parseCurl, splitCommand, toCurl } from '../src/curl.js';
-import { buildUrl, effectiveHeaders, formatJson, fromHar, textBody } from '../src/request.js';
+import { parseCurl, splitCommand, toCurl } from '../src/lib/curl.ts';
+import { buildUrl, effectiveHeaders, formatJson, fromHar, textBody } from '../src/lib/request.ts';
 
 const pairs = (rows) => rows.map((r) => [r.key, r.value]);
 

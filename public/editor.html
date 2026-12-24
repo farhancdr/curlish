@@ -11,9 +11,14 @@
   <aside>
     <header class="brand"><img src="icons/48.png" alt="" width="24" height="24"><h1>Curlish</h1></header>
     <button id="import" class="wide">Paste cURL</button>
+    <div id="lists">
+    <div class="side-head"><h2>Saved</h2></div>
+    <div id="saved"></div>
+    <p id="saved-empty" class="hint">Press Save to keep a request here.</p>
     <div class="side-head"><h2>History</h2><button id="clear-history" class="link" hidden>Clear</button></div>
     <ol id="history"></ol>
     <p id="history-empty" class="hint">Requests you send are listed here. They stay on this computer.</p>
+    </div>
   </aside>
 
   <main>
@@ -22,6 +27,7 @@
       <datalist id="methods"><option>GET<option>POST<option>PUT<option>PATCH<option>DELETE<option>HEAD<option>OPTIONS</datalist>
       <input id="url" aria-label="URL" placeholder="Enter a URL, or paste a cURL command" spellcheck="false" autocomplete="off">
       <button id="send" class="primary">Send</button>
+      <button id="save" type="button">Save</button>
       <button id="copy" type="button">Copy as cURL</button>
     </form>
     <div id="warnings" role="status"></div>
@@ -42,6 +48,22 @@
       <textarea id="paste-text" aria-label="cURL command" spellcheck="false" placeholder="curl 'https://api.example.com/users?page=2' -H 'accept: application/json'"></textarea>
       <p id="paste-error" class="error" role="alert"></p>
       <div class="actions"><button value="cancel" formnovalidate>Cancel</button><button id="paste-ok" type="button" class="primary">Open request</button></div>
+    </form>
+  </dialog>
+  <dialog id="save-dialog" class="small">
+    <form id="save-form">
+      <h2 id="save-title">Save request</h2>
+      <label>Name <input id="save-name" required maxlength="120" autocomplete="off"></label>
+      <label>Folder (optional) <input id="save-folder" list="folders" maxlength="60" autocomplete="off"></label>
+      <datalist id="folders"></datalist>
+      <p class="hint">Tokens and cookies are saved with the request, unencrypted, on this computer.</p>
+      <p id="save-error" class="error" role="alert"></p>
+      <div class="actions">
+        <button id="save-delete" type="button" class="danger">Delete</button>
+        <button id="save-cancel" type="button">Cancel</button>
+        <button id="save-new" type="button">Save as new</button>
+        <button id="save-ok" class="primary">Save</button>
+      </div>
     </form>
   </dialog>
   <div id="toast" role="status"></div>

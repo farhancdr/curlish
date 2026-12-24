@@ -1,19 +1,33 @@
-export const $ = (selector) => document.querySelector(selector);
+/** Finds an element that is known to be in the page's HTML. */
+export function $<T extends HTMLElement = HTMLElement>(selector: string): T {
+  const found = document.querySelector<T>(selector);
+  if (!found) throw new Error(`Missing element: ${selector}`);
+  return found;
+}
 
-export function el(tag, props = {}, ...children) {
+type Props<K extends keyof HTMLElementTagNameMap> =
+  Partial<HTMLElementTagNameMap[K]> & { [attribute: `aria-${string}`]: string };
+
+/** Creates an element. Text children are added as text, never as HTML. */
+export function el<K extends keyof HTMLElementTagNameMap>(
+  tag: K, props: Props<K> = {}, ...children: (Node | string)[]
+): HTMLElementTagNameMap[K] {
   const node = document.createElement(tag);
   for (const [key, value] of Object.entries(props)) {
-    if (key in node) node[key] = value;
-    else node.setAttribute(key, value);
+    if (key.startsWith('aria-')) node.setAttribute(key, String(value));
+    else Object.assign(node, { [key]: value });
   }
   node.append(...children);
   return node;
 }
 
+/** The message of anything that was thrown. */
+export const messageOf = (error: unknown) => (error instanceof Error ? error.message : String(error));
+
 const JSON_TOKEN = /("(?:\\.|[^"\\])*")(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g;
 
 // Coloured JSON as DOM nodes. Built from text nodes, so response content is never treated as HTML.
-export function highlightJson(text) {
+export function highlightJson(text: string): DocumentFragment {
   const out = document.createDocumentFragment();
   let last = 0;
   for (const m of text.matchAll(JSON_TOKEN)) {
@@ -26,7 +40,7 @@ export function highlightJson(text) {
   return out;
 }
 
-export async function copyText(text) {
+export async function copyText(text: string): Promise<void> {
   try {
     await navigator.clipboard.writeText(text);
   } catch {
@@ -39,8 +53,8 @@ export async function copyText(text) {
   }
 }
 
-let toastTimer;
-export function toast(text) {
+let toastTimer: ReturnType<typeof setTimeout> | undefined;
+export function toast(text: string): void {
   const node = $('#toast');
   node.textContent = text;
   node.classList.add('show');
@@ -48,7 +62,7 @@ export function toast(text) {
   toastTimer = setTimeout(() => node.classList.remove('show'), 2200);
 }
 
-export function formatSize(bytes) {
+export function formatSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 ** 2) return `${(bytes / 1024).toFixed(1)} KB`;
   return `${(bytes / 1024 ** 2).toFixed(1)} MB`;

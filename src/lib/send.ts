@@ -1,11 +1,27 @@
-import { buildUrl, effectiveHeaders, isTransportHeader, textBody, withScheme } from './request.js';
+import type { ApiRequest, Header } from './request.ts';
+import { buildUrl, effectiveHeaders, isTransportHeader, textBody, withScheme } from './request.ts';
 
 // fetch() refuses to set these, so a declarativeNetRequest rule sets them instead.
 const FORBIDDEN = /^(accept-charset|accept-encoding|access-control-request-.*|cookie2?|date|dnt|origin|permissions-policy|referer|user-agent|via|proxy-.*|sec-.*)$/i;
 
-async function setHeaderRule(tabId, url, headers) {
+export interface ApiResponse {
+  status: number;
+  statusText: string;
+  headers: Header[];
+  /** The Content-Type header, or ''. */
+  type: string;
+  bytes: Uint8Array<ArrayBuffer>;
+  ms: number;
+  /** The final URL, or '' when there was no redirect. */
+  redirectedTo: string;
+  /** Headers in the request that Chrome doesn't let us set. */
+  skipped: string[];
+}
+
+async function setHeaderRule(tabId: number, url: string, headers: Header[]): Promise<void> {
   const hasOrigin = headers.some(([name]) => name.toLowerCase() === 'origin');
-  const requestHeaders = headers.map(([header, value]) => ({ header, operation: 'set', value }));
+  const requestHeaders: chrome.declarativeNetRequest.ModifyHeaderInfo[] = headers
+    .map(([header, value]) => ({ header, operation: 'set', value }));
   // Otherwise Chrome would announce this extension as the origin.
   if (!hasOrigin) requestHeaders.push({ header: 'origin', operation: 'remove' });
   await chrome.declarativeNetRequest.updateSessionRules({
@@ -23,7 +39,7 @@ async function setHeaderRule(tabId, url, headers) {
   });
 }
 
-function buildBody(req) {
+function buildBody(req: ApiRequest): string | FormData | undefined {
   if (req.body.mode !== 'multipart') return textBody(req) || undefined;
   const form = new FormData();
   for (const field of req.body.fields.filter((f) => f.enabled && f.key)) {
@@ -34,8 +50,8 @@ function buildBody(req) {
   return form;
 }
 
-export async function send(req, signal) {
-  let url;
+export async function send(req: ApiRequest, signal: AbortSignal): Promise<ApiResponse> {
+  let url: string;
   try { url = new URL(withScheme(buildUrl(req).trim())).href; } catch { throw new Error('This URL is not valid.'); }
   if (!/^https?:/.test(url)) throw new Error('Only http and https URLs can be sent.');
   const body = buildBody(req);
@@ -45,8 +61,8 @@ export async function send(req, signal) {
 
   const all = effectiveHeaders(req);
   const headers = new Headers();
-  const special = [];
-  const skipped = [];
+  const special: Header[] = [];
+  const skipped: string[] = [];
   for (const [name, value] of all) {
     if (isTransportHeader(name)) skipped.push(name);
     else if (FORBIDDEN.test(name)) special.push([name, value]);
@@ -55,7 +71,8 @@ export async function send(req, signal) {
     }
   }
 
-  const { id: tabId } = await chrome.tabs.getCurrent();
+  const tabId = (await chrome.tabs.getCurrent())?.id;
+  if (tabId === undefined) throw new Error('Open Curlish in a tab to send requests.');
   await setHeaderRule(tabId, url, special);
   try {
     const started = performance.now();
@@ -76,7 +93,7 @@ export async function send(req, signal) {
       skipped,
     };
   } catch (error) {
-    if (error.name === 'AbortError') throw error;
+    if (error instanceof Error && error.name === 'AbortError') throw error;
     throw new Error(`No response from ${new URL(url).host}. Check the address, your connection, and that the server's certificate is valid.`);
   } finally {
     await chrome.declarativeNetRequest.updateSessionRules({ removeRuleIds: [tabId] });

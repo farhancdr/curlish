@@ -1,13 +1,28 @@
-import { openRequest, requestForUrl } from './src/open.js';
+import type { Entry } from 'har-format';
+import { answerLoginRequests } from './lib/login.ts';
+import { openRequest, requestForUrl } from './lib/open.ts';
 
 // Runs as long as DevTools is open, so requests are recorded before the Curlish tab is first shown.
 const MAX_ENTRIES = 1000;
-const source = { entries: [], preserve: false, onChange: () => {} };
+
+/** Shared with the Curlish tab, which runs in its own window. */
+export interface RequestSource {
+  entries: Entry[];
+  preserve: boolean;
+  onChange: () => void;
+}
+declare global {
+  interface Window { curlishSource?: RequestSource }
+}
+
+const source: RequestSource = { entries: [], preserve: false, onChange: () => {} };
 
 // Not cleared on navigation, because the Network tab may still list older requests.
-const seen = [];
+const seen: Entry[] = [];
 
-const isHttp = (entry) => /^https?:/i.test(entry.request.url);
+answerLoginRequests(seen);
+
+const isHttp = (entry: Entry) => /^https?:/i.test(entry.request.url);
 
 chrome.devtools.network.getHAR((har) => {
   const earlier = (har?.entries ?? []).filter(isHttp);
@@ -38,6 +53,6 @@ chrome.devtools.panels.create('Curlish', 'icons/32.png', 'panel.html', (panel) =
   panel.onShown.addListener((win) => {
     if (win.curlishSource) return;
     win.curlishSource = source;
-    win.dispatchEvent(new win.Event('curlish-source'));
+    win.dispatchEvent(new Event('curlish-source'));
   });
 });

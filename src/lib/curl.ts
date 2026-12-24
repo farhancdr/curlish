@@ -1,14 +1,15 @@
 // Turns a cURL command into a request, and a request back into a cURL command.
-import { buildUrl, createRequest, effectiveHeaders, isJson, textBody, withScheme } from './request.js';
+import type { ApiRequest, Header, Row } from './request.ts';
+import { buildUrl, createRequest, effectiveHeaders, isJson, textBody, withScheme } from './request.ts';
 
 // ---- splitting a command into arguments ----
 
-const ANSI = { n: '\n', t: '\t', r: '\r', a: '\x07', b: '\b', e: '\x1b', E: '\x1b', f: '\f', v: '\v' };
+const ANSI: Record<string, string> = { n: '\n', t: '\t', r: '\r', a: '\x07', b: '\b', e: '\x1b', E: '\x1b', f: '\f', v: '\v' };
 
 // Reads the inside of $'...' starting at i. Returns [text, index after the closing quote].
-function readAnsi(src, i) {
+function readAnsi(src: string, i: number): [text: string, end: number] {
   let out = '';
-  let bytes = []; // \xHH and \ooo are bytes, so a run of them may form one UTF-8 character
+  let bytes: number[] = []; // \xHH and \ooo are bytes, so a run of them may form one UTF-8 character
   const flush = () => {
     if (bytes.length) out += new TextDecoder().decode(Uint8Array.from(bytes));
     bytes = [];
@@ -17,7 +18,7 @@ function readAnsi(src, i) {
     if (src[i] === "'") { flush(); return [out, i + 1]; }
     if (src[i] !== '\\') { flush(); out += src[i++]; continue; }
     const rest = src.slice(i + 1, i + 10);
-    let m;
+    let m: string[] | null;
     if ((m = /^x([\da-f]{1,2})/i.exec(rest))) bytes.push(parseInt(m[1], 16));
     else if ((m = /^([0-7]{1,3})/.exec(rest))) bytes.push(parseInt(m[1], 8) & 255);
     else {
@@ -31,9 +32,9 @@ function readAnsi(src, i) {
   throw new Error('A quote is never closed. Was the whole command copied?');
 }
 
-function splitBash(src) {
-  const args = [];
-  let cur = null; // null means "between arguments", so '' can be a real empty argument
+function splitBash(src: string): string[] {
+  const args: string[] = [];
+  let cur: string | null = null; // null means "between arguments", so '' can be a real empty argument
   let i = 0;
   const push = () => { if (cur !== null) args.push(cur); cur = null; };
   while (i < src.length) {
@@ -85,13 +86,13 @@ function splitBash(src) {
 }
 
 // Chrome's "Copy as cURL (cmd)": ^ escapes the next character, ^ + blank line is a newline.
-const isCmd = (src) => /^[^'"]*\^"/.test(src) || (/\^\r?\n/.test(src) && !/\\\r?\n/.test(src) && !/'/.test(src.split('"')[0]));
+const isCmd = (src: string) => /^[^'"]*\^"/.test(src) || (/\^\r?\n/.test(src) && !/\\\r?\n/.test(src) && !/'/.test(src.split('"')[0]));
 
-function splitCmd(src) {
+function splitCmd(src: string): string[] {
   const text = src
-    .replace(/\^\r?\n(\r?\n)?|\^([\s\S])/g, (_, blank, char) => char ?? (blank ? '\n' : ' '));
-  const args = [];
-  let cur = null;
+    .replace(/\^\r?\n(\r?\n)?|\^([\s\S])/g, (_, blank?: string, char?: string) => char ?? (blank ? '\n' : ' '));
+  const args: string[] = [];
+  let cur: string | null = null;
   let quoted = false;
   for (let i = 0; i < text.length; i++) {
     const c = text[i];
@@ -105,13 +106,13 @@ function splitCmd(src) {
   return args;
 }
 
-export function splitCommand(src) {
+export function splitCommand(src: string): string[] {
   return isCmd(src) ? splitCmd(src) : splitBash(src);
 }
 
 // ---- options ----
 
-const SHORT = {
+const SHORT: Record<string, string> = {
   X: 'request', H: 'header', d: 'data', F: 'form', b: 'cookie', u: 'user', A: 'user-agent',
   e: 'referer', G: 'get', I: 'head', T: 'upload-file', x: 'proxy', k: 'insecure', E: 'cert', K: 'config', ':': 'next',
 };
@@ -127,30 +128,31 @@ const LONG_WITH_VALUE = new Set(`request header data data-raw data-binary data-a
   service-name delegation request-target variable rate parallel-max create-file-mode etag-save etag-compare
   hsts alt-svc`.split(/\s+/));
 
-const UNSUPPORTED = {
+const UNSUPPORTED: Record<string, string> = {
   proxy: 'a proxy', insecure: 'ignoring certificate errors', cert: 'client certificates', key: 'client certificates',
   cacert: 'custom certificates', config: 'config files', resolve: 'custom DNS', 'connect-to': 'custom DNS',
   'unix-socket': 'Unix sockets', digest: 'digest auth', ntlm: 'NTLM auth', negotiate: 'Negotiate auth',
   'aws-sigv4': 'AWS signing', socks5: 'a proxy', 'socks5-hostname': 'a proxy', 'request-target': 'a custom request target',
 };
 
-function* readOptions(args) {
+/** Yields each option with its value, which is '' for flags. */
+function* readOptions(args: string[]): Generator<[name: string, value: string]> {
   for (let i = 0; i < args.length; i++) {
     const arg = args[i];
-    const take = (name) => {
+    const take = (name: string) => {
       if (i + 1 >= args.length) throw new Error(`${name} needs a value after it.`);
       return args[++i];
     };
     if (arg === '--') continue;
     if (arg.startsWith('--')) {
-      let name = arg.slice(2);
+      const name = arg.slice(2);
       const eq = name.indexOf('=');
       if (eq > 0 && LONG_WITH_VALUE.has(name.slice(0, eq))) yield [name.slice(0, eq), name.slice(eq + 1)];
-      else yield [name, LONG_WITH_VALUE.has(name) ? take(arg) : true];
+      else yield [name, LONG_WITH_VALUE.has(name) ? take(arg) : ''];
     } else if (arg.startsWith('-') && arg.length > 1) {
       for (let j = 1; j < arg.length; j++) {
         const name = SHORT[arg[j]] ?? arg[j];
-        if (!SHORT_WITH_VALUE.has(arg[j])) { yield [name, true]; continue; }
+        if (!SHORT_WITH_VALUE.has(arg[j])) { yield [name, '']; continue; }
         yield [name, arg.slice(j + 1) || take(`-${arg[j]}`)];
         break;
       }
@@ -158,12 +160,12 @@ function* readOptions(args) {
   }
 }
 
-function readFormField(value, literal, warnings) {
+function readFormField(value: string, literal: boolean, warnings: string[]): Row {
   const eq = value.indexOf('=');
   if (eq < 0) throw new Error(`The form field "${value}" should look like name=value.`);
   const key = value.slice(0, eq);
   let content = value.slice(eq + 1);
-  const field = { key, value: content, enabled: true, type: 'text' };
+  const field: Row = { key, value: content, enabled: true, type: 'text' };
   if (literal) return field;
   if (content.startsWith('@')) {
     const path = content.slice(1).split(';')[0].replace(/^"|"$/g, '');
@@ -178,7 +180,7 @@ function readFormField(value, literal, warnings) {
   return { ...field, value: content.replace(/^"([\s\S]*)"$/, '$1') };
 }
 
-function urlencodeData(value, warnings) {
+function urlencodeData(value: string, warnings: string[]): string {
   const m = /^([^=@]*)([=@])([\s\S]*)$/.exec(value);
   if (!m) return encodeURIComponent(value);
   if (m[2] === '@') {
@@ -188,26 +190,26 @@ function urlencodeData(value, warnings) {
   return (m[1] ? `${m[1]}=` : '') + encodeURIComponent(m[3]);
 }
 
-export function parseCurl(source) {
+export function parseCurl(source: string): ApiRequest {
   const args = splitCommand(source.trim().replace(/^[$%>]\s+/, ''));
   const start = args.findIndex((a) => /(^|[\\/])curl(\.exe)?$/i.test(a));
   if (start < 0) throw new Error('This does not look like a cURL command. It should start with "curl".');
 
-  const warnings = [];
-  const headers = [];
-  const fields = [];
-  const unsupported = new Set();
+  const warnings: string[] = [];
+  const headers: Header[] = [];
+  const fields: Row[] = [];
+  const unsupported = new Set<string>();
   let url = '';
   let method = '';
-  let data = null;
+  let data: string | null = null;
   let query = '';
   let asQuery = false;
   let head = false;
   let upload = false;
   let json = false;
 
-  const addData = (text, separator = '&') => { data = data === null ? text : data + separator + text; };
-  const hasHeader = (name) => headers.some(([n]) => n.toLowerCase() === name);
+  const addData = (text: string, separator = '&') => { data = data === null ? text : data + separator + text; };
+  const hasHeader = (name: string) => headers.some(([n]) => n.toLowerCase() === name);
 
   options: for (const [name, value] of readOptions(args.slice(start + 1))) {
     switch (name) {
@@ -268,8 +270,9 @@ export function parseCurl(source) {
 
   if (asQuery && data !== null) { query += (query && data ? '&' : '') + data; data = null; }
   if (query) {
-    const [, before, hash] = /^([^#]*)(#[\s\S]*)?$/.exec(url);
-    url = `${before}${before.includes('?') ? '&' : '?'}${query}${hash ?? ''}`;
+    const hashAt = url.indexOf('#');
+    const before = hashAt < 0 ? url : url.slice(0, hashAt);
+    url = `${before}${before.includes('?') ? '&' : '?'}${query}${url.slice(before.length)}`;
   }
 
   const hasBody = data !== null || fields.length > 0;
@@ -293,9 +296,9 @@ export function parseCurl(source) {
 
 // ---- request to cURL ----
 
-const quote = (text) => `'${text.replace(/'/g, "'\\''")}'`;
+const quote = (text: string) => `'${text.replace(/'/g, "'\\''")}'`;
 
-export function toCurl(req) {
+export function toCurl(req: ApiRequest): string {
   const url = withScheme(buildUrl(req));
   const parts = [`curl ${/[[\]{}]/.test(url) ? '--globoff ' : ''}${quote(url)}`];
   const text = textBody(req);
