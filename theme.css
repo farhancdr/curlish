@@ -1,0 +1,41 @@
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#eef1f4, #14191f);
+  --surface: light-dark(#ffffff, #1b222a);
+  --sunken: light-dark(#f6f8fa, #171d24);
+  --line: light-dark(#d9dfe6, #2c353f);
+  --text: light-dark(#17212b, #e3e9ef);
+  --muted: light-dark(#5a6875, #93a1af);
+  --accent: light-dark(#0b7a70, #3dbfb0);
+  --on-accent: light-dark(#ffffff, #08201d);
+  --hover: light-dark(#e6ebf0, #252e38);
+  --get: light-dark(#0b7a4b, #4cc38a);
+  --post: light-dark(#9a5b00, #e5ab4c);
+  --put: light-dark(#1f5fbf, #7ab0f5);
+  --patch: light-dark(#7a42b8, #be95ee);
+  --delete: light-dark(#c0322f, #f28482);
+  --warn-bg: light-dark(#fff5dc, #322a17);
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; font: 13px/1.45 system-ui, sans-serif; color: var(--text); background: var(--bg); }
+h1, h2, p, ol { margin: 0; padding: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { border: 1px solid var(--line); background: var(--surface); border-radius: 6px; padding: 6px 12px; cursor: pointer; white-space: nowrap; }
+button:hover { background: var(--hover); }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+button.primary:hover { filter: brightness(1.08); }
+button.link { border: 0; background: none; padding: 2px 4px; color: var(--muted); }
+button.link:hover { color: var(--text); text-decoration: underline; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: -1px; }
+.hint { color: var(--muted); }
+.error { color: var(--delete); }
+.method { font: 600 11px/1.5 var(--mono); color: var(--muted); }
+.GET { color: var(--get); } .POST { color: var(--post); } .PUT { color: var(--put); }
+.PATCH { color: var(--patch); } .DELETE { color: var(--delete); }
+.ok { color: var(--get); } .redirect { color: var(--put); } .bad { color: var(--delete); }
+#toast { position: fixed; bottom: 20px; left: 50%; transform: translate(-50%, 8px); padding: 8px 14px; border-radius: 6px;
+  background: var(--text); color: var(--bg); opacity: 0; pointer-events: none; transition: .15s; z-index: 10; }
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+@media (prefers-reduced-motion: reduce) { #toast { transition: none; } }

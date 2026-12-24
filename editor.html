@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Curlish</title>
+  <link rel="icon" href="icons/32.png">
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="editor.css">
+</head>
+<body>
+  <aside>
+    <header class="brand"><img src="icons/48.png" alt="" width="24" height="24"><h1>Curlish</h1></header>
+    <button id="import" class="wide">Paste cURL</button>
+    <div class="side-head"><h2>History</h2><button id="clear-history" class="link" hidden>Clear</button></div>
+    <ol id="history"></ol>
+    <p id="history-empty" class="hint">Requests you send are listed here. They stay on this computer.</p>
+  </aside>
+
+  <main>
+    <form id="bar">
+      <input id="method" list="methods" aria-label="Method" spellcheck="false" autocomplete="off" maxlength="20">
+      <datalist id="methods"><option>GET<option>POST<option>PUT<option>PATCH<option>DELETE<option>HEAD<option>OPTIONS</datalist>
+      <input id="url" aria-label="URL" placeholder="Enter a URL, or paste a cURL command" spellcheck="false" autocomplete="off">
+      <button id="send" class="primary">Send</button>
+      <button id="copy" type="button">Copy as cURL</button>
+    </form>
+    <div id="warnings" role="status"></div>
+
+    <div id="split">
+      <section aria-label="Request">
+        <nav id="tabs" role="tablist"></nav>
+        <div id="pane" role="tabpanel"></div>
+      </section>
+      <section id="response" aria-label="Response" aria-live="polite"></section>
+    </div>
+  </main>
+
+  <dialog id="paste">
+    <form method="dialog">
+      <h2>Paste a cURL command</h2>
+      <p class="hint">In Chrome's Network tab, right-click a request, then choose Copy, Copy as cURL.</p>
+      <textarea id="paste-text" aria-label="cURL command" spellcheck="false" placeholder="curl 'https://api.example.com/users?page=2' -H 'accept: application/json'"></textarea>
+      <p id="paste-error" class="error" role="alert"></p>
+      <div class="actions"><button value="cancel" formnovalidate>Cancel</button><button id="paste-ok" type="button" class="primary">Open request</button></div>
+    </form>
+  </dialog>
+  <div id="toast" role="status"></div>
+  <script type="module" src="editor.js"></script>
+</body>
+</html>
