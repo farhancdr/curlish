@@ -3,6 +3,7 @@ import type { RequestSource } from './devtools.ts';
 import { toCurl } from './lib/curl.ts';
 import { $, copyText, el, messageOf, toast } from './lib/dom.ts';
 import { openRequest } from './lib/open.ts';
+import { overrideEntry, renderOverrides, startOverrides } from './panel-overrides.ts';
 import { fromHar } from './lib/request.ts';
 
 let source: RequestSource;
@@ -18,9 +19,17 @@ async function openInEditor(entry: Entry): Promise<void> {
 
 const ACTIONS: Record<string, (entry: Entry) => Promise<void>> = {
   'Edit and repeat': openInEditor,
+  'Override response': async (entry) => { showView('overrides'); await overrideEntry(entry); },
   'Copy as cURL': async (entry) => { await copyText(toCurl(fromHar(entry))); toast('cURL copied'); },
   'Copy URL': async (entry) => { await copyText(entry.request.url); toast('URL copied'); },
 };
+
+function showView(view: 'requests' | 'overrides'): void {
+  for (const id of ['requests', 'overrides']) {
+    $(`#${id}`).hidden = id !== view;
+    $(`#tab-${id}`).setAttribute('aria-selected', String(id === view));
+  }
+}
 
 function openMenu(entry: Entry, row: HTMLElement, x: number, y: number): void {
   closeMenu();
@@ -73,6 +82,7 @@ function rowFor(entry: Entry): HTMLElement {
 
 function render() {
   queued = false;
+  renderOverrides();
   const filter = $<HTMLInputElement>('#filter').value.trim().toLowerCase();
   const apiOnly = $<HTMLInputElement>('#api-only').checked;
   const shown = source.entries.filter((e) => (!apiOnly || isApi(e))
@@ -96,6 +106,9 @@ function start(): void {
   if (!window.curlishSource) return;
   source = window.curlishSource;
   source.onChange = queueRender;
+  void startOverrides(source.overrides);
+  $('#tab-requests').addEventListener('click', () => showView('requests'));
+  $('#tab-overrides').addEventListener('click', () => showView('overrides'));
   $('#filter').addEventListener('input', render);
   $('#api-only').addEventListener('change', render);
   const preserve = $<HTMLInputElement>('#preserve');

@@ -6,6 +6,11 @@
   <link rel="stylesheet" href="panel.css">
 </head>
 <body>
+  <nav role="tablist">
+    <button id="tab-requests" role="tab" aria-selected="true">Requests</button>
+    <button id="tab-overrides" role="tab" aria-selected="false">Overrides <span id="override-count"></span></button>
+  </nav>
+  <section id="requests">
   <header>
     <input id="filter" type="search" placeholder="Filter by URL or method" aria-label="Filter requests" spellcheck="false">
     <label><input id="api-only" type="checkbox" checked> Fetch/XHR only</label>
@@ -20,6 +25,37 @@
     </table>
     <p id="empty" class="hint"></p>
   </div>
+  </section>
+  <section id="overrides" hidden>
+    <header>
+      <label><input id="overrides-on" type="checkbox"> Use overrides in this tab</label>
+      <span id="override-state" class="hint" role="status"></span>
+    </header>
+    <ul id="rules"></ul>
+    <p id="no-rules" class="hint">To change what a page receives, right-click a request and choose Override response.
+      Curlish then answers it with your version, and the server is not contacted.</p>
+  </section>
+  <dialog id="rule-dialog">
+    <form id="rule-form">
+      <h2 id="rule-title"></h2>
+      <div class="line">
+        <label class="short">Method <input id="rule-method" spellcheck="false" autocomplete="off" title="* matches every method"></label>
+        <label class="long">URL (* matches any text) <input id="rule-url" spellcheck="false" autocomplete="off"></label>
+        <label class="short">Status <input id="rule-status" inputmode="numeric" autocomplete="off"></label>
+      </div>
+      <label>Body <textarea id="rule-body" spellcheck="false"></textarea></label>
+      <p id="rule-hint" class="hint" role="status"></p>
+      <details><summary>Response headers</summary>
+        <textarea id="rule-headers" aria-label="Response headers, one per line" spellcheck="false"></textarea></details>
+      <p id="rule-error" class="error" role="alert"></p>
+      <div class="actions">
+        <button id="rule-delete" type="button" class="danger">Delete</button>
+        <button id="rule-format" type="button">Format JSON</button>
+        <button id="rule-cancel" type="button">Cancel</button>
+        <button id="rule-save" class="primary">Save</button>
+      </div>
+    </form>
+  </dialog>
   <div id="menu" role="menu" hidden></div>
   <div id="toast" role="status"></div>
   <script type="module" src="panel.js"></script>

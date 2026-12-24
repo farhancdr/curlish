@@ -33,13 +33,14 @@ A small, private request editor that lives in Chrome.
 - **Formats JSON** without rounding large numbers, so 64-bit IDs stay exact.
 - **Saves requests** by name, in folders, so you can run them again next week.
 - **Refreshes expired logins** with the current cookies and token from your browser.
+- **Overrides responses:** give a page an edited response to test errors, empty lists or feature flags.
 - **Copies back to cURL** after your changes.
 - **Keeps a local history** of your last 50 requests.
 - **Follows your light or dark theme.**
 
 ## Install
 
-Curlish isn't on the Chrome Web Store, so build it from source. You need Chrome 116 or later and Node.js 24 or later.
+Curlish isn't on the Chrome Web Store, so build it from source. You need Chrome 118 or later and Node.js 24 or later.
 
 1. Get the code and build it:
    ```bash
@@ -93,6 +94,16 @@ Press **Refresh login** in the Cookies or Auth tab. It's also offered when a res
 
 Values are matched by name and site, and cookies you added yourself are kept.
 
+### Override a response
+
+In the **Curlish** tab in DevTools, right-click a request and choose **Override response**. Edit the status, body or
+headers and save, then reload the page. The page gets your version until you turn it off.
+
+- **The server isn't contacted** for an overridden request, so testing an error on `POST /orders` creates no order.
+- Use `*` in the URL to match any text, such as `https://api.example.com/users/*`. A method of `*` matches all methods.
+- Overrides work only in tabs where you switched them on, and stop when you close DevTools. Your rules are kept.
+- Chrome shows a "Curlish started debugging this browser" banner while they're on. Pressing **Cancel** there turns them off.
+
 ## Privacy and permissions
 
 Curlish has no server, analytics or accounts. Requests go only to the address you send them to.
@@ -102,11 +113,12 @@ Curlish has no server, analytics or accounts. Requests go only to the address yo
 | Access to all sites | To call any API without CORS blocking it |
 | `declarativeNetRequestWithHostAccess` | To set headers such as `Cookie` and `Origin` on requests you send |
 | `storage` | To keep your history and saved requests on this computer |
+| `debugger` | To override responses. Used only in tabs where you turn overrides on |
 | `cookies` (optional) | Requested the first time you press **Refresh login** |
 | `clipboardWrite` | For the copy buttons |
 
 - Only cookies shown in the editor are sent. Your browser's own cookies are added only when you press **Refresh login**.
-- History and saved requests are stored unencrypted and can include tokens. **Clear** removes the history.
+- History, saved requests and overrides are stored unencrypted and can include tokens. **Clear** removes the history.
 
 > [!TIP]
 > A repeated request can carry your logged-in session. Check it for tokens before sharing it as cURL.
@@ -115,6 +127,7 @@ Curlish has no server, analytics or accounts. Requests go only to the address yo
 
 - Chrome can't send a body with `GET`, use a proxy, or ignore certificate errors.
 - `Set-Cookie` is hidden from the response headers.
+- Overrides don't reach requests made by service workers or by frames from other sites, and can't edit WebSockets.
 - Files have to be chosen again before sending.
 - JSON bodies are re-indented when opened. This matters only if a request is signed over its exact bytes.
 
@@ -136,12 +149,15 @@ also close and reopen DevTools.
 | `public/` | Manifest, HTML, CSS and icons, copied to `dist/` as they are |
 | `src/editor.ts` | The full-page editor |
 | `src/devtools.ts`, `src/panel.ts` | Request recording and the DevTools tab |
-| `src/background.ts` | Opens editor tabs |
+| `src/panel-overrides.ts` | The Overrides view in the DevTools tab |
+| `src/background.ts` | Opens editor tabs and runs the interceptor |
 | `src/lib/request.ts` | The request model and types, shared by everything else |
 | `src/lib/curl.ts` | Reads and writes cURL commands |
 | `src/lib/send.ts` | Sends requests and sets restricted headers |
 | `src/lib/login.ts` | Finds current cookies and tokens |
 | `src/lib/saved.ts`, `src/lib/history.ts` | Saved requests and history |
+| `src/lib/overrides.ts` | Override rules: storing, matching and answering |
+| `src/lib/interceptor.ts`, `src/lib/override-switch.ts` | Turn overrides on for a tab and answer its requests |
 | `src/lib/open.ts`, `src/lib/messages.ts` | Hand requests from DevTools to the editor |
 | `src/lib/dom.ts` | Small helpers for building the page |
 | `dist/` | The built extension. Generated, so don't edit it. |

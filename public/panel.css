@@ -25,3 +25,35 @@ tr:hover td.a button, tr:focus-within td.a button { opacity: 1; }
   :is(th, td):nth-child(n+4) { display: none; }
   .m { width: 70px; } .s { width: 56px; }
 }
+
+section { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+[role=tablist] { display: flex; padding: 0 6px; background: var(--sunken); border-bottom: 1px solid var(--line); }
+[role=tab] { border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; padding: 5px 10px; color: var(--muted); }
+[role=tab]:hover { background: none; color: var(--text); }
+[role=tab][aria-selected=true] { color: var(--text); font-weight: 600; border-bottom-color: var(--accent); }
+#override-count { font-weight: 400; color: var(--accent); }
+
+#rules { list-style: none; margin: 0; padding: 0; overflow: auto; }
+#rules li { display: flex; align-items: center; padding-left: 10px; border-bottom: 1px solid var(--line); }
+#rules li:hover { background: var(--hover); }
+#rules input { margin: 0; accent-color: var(--accent); }
+#rules button { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 12px; border: 0; background: none; padding: 6px 10px; text-align: left; font-size: 12px; }
+#rules .rule-url { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+#rules .off .rule-url { color: var(--muted); }
+#no-rules { padding: 32px; max-width: 520px; margin: 0 auto; text-align: center; }
+
+dialog { width: min(760px, 96vw); max-height: 96vh; overflow: auto; padding: 14px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); color: var(--text); }
+dialog::backdrop { background: rgb(10 16 22 / .45); }
+dialog h2 { font-size: 14px; }
+dialog label { display: grid; gap: 3px; margin-top: 8px; color: var(--muted); }
+dialog .line { display: flex; flex-wrap: wrap; gap: 0 8px; }
+dialog .short { width: 76px; } dialog .long { flex: 1; min-width: 200px; }
+dialog input, dialog textarea { width: 100%; border: 1px solid var(--line); border-radius: 5px; background: var(--sunken); color: var(--text); padding: 5px 8px; font: 12px/1.5 var(--mono); }
+#rule-body { height: 26vh; min-height: 64px; resize: vertical; }
+#rule-headers { height: 100px; margin-top: 6px; resize: vertical; }
+dialog details { margin-top: 6px; } dialog summary { cursor: pointer; }
+.actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; margin-top: 8px; }
+button.danger { color: var(--delete); margin-right: auto; }
+/* DevTools is often only a few hundred pixels tall, so keep the buttons in view. */
+dialog .actions { position: sticky; bottom: -14px; margin: 0 -14px -14px; padding: 8px 14px 12px; background: var(--surface); }
+#rules .method { min-width: 48px; }

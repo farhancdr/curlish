@@ -1,5 +1,6 @@
 import type { Entry } from 'har-format';
 import { answerLoginRequests } from './lib/login.ts';
+import { createOverrideSwitch, type OverrideSwitch } from './lib/override-switch.ts';
 import { openRequest, requestForUrl } from './lib/open.ts';
 
 // Runs as long as DevTools is open, so requests are recorded before the Curlish tab is first shown.
@@ -9,13 +10,15 @@ const MAX_ENTRIES = 1000;
 export interface RequestSource {
   entries: Entry[];
   preserve: boolean;
+  overrides: OverrideSwitch;
   onChange: () => void;
 }
 declare global {
   interface Window { curlishSource?: RequestSource }
 }
 
-const source: RequestSource = { entries: [], preserve: false, onChange: () => {} };
+const source: RequestSource = { entries: [], preserve: false, onChange: () => {},
+  overrides: createOverrideSwitch(chrome.devtools.inspectedWindow.tabId, () => source.onChange()) };
 
 // Not cleared on navigation, because the Network tab may still list older requests.
 const seen: Entry[] = [];

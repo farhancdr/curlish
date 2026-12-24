@@ -134,7 +134,7 @@ export function buildCookies(rows: Row[]): string {
   return rows.filter((r) => r.enabled && r.key).map((r) => `${r.key}=${r.value}`).join('; ');
 }
 
-function toBase64(text: string): string {
+export function toBase64(text: string): string {
   return btoa(Array.from(new TextEncoder().encode(text), (b) => String.fromCharCode(b)).join(''));
 }
 

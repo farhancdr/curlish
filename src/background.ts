@@ -1,9 +1,12 @@
 import { messageOf } from './lib/dom.ts';
+import { listenForOverrides } from './lib/interceptor.ts';
 import type { Message, OpenReply } from './lib/messages.ts';
 
 const openEditor = (hash = '') => chrome.tabs.create({ url: chrome.runtime.getURL(`editor.html${hash}`) });
 
 chrome.action.onClicked.addListener(() => openEditor());
+
+listenForOverrides();
 
 // The DevTools tab hands over a request here. It waits in session storage (memory only)
 // until the new editor tab picks it up.

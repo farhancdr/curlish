@@ -25,4 +25,10 @@ Also pick up any network request from the current page and repeat it with change
 - Refresh login: reads cookies for the URL and asks open DevTools windows for the newest login headers sent to the
   same origin. Considered recording tokens in the background instead; rejected so that nothing is collected unasked.
 
-**Non-goals.** Environments, sync, accounts, proxy/TLS options.
+**Added in 1.2**
+- Response overrides, using `chrome.debugger` and the DevTools protocol's Fetch domain. Considered patching `fetch` in
+  the page instead: no banner or extra permission, but it misses XHR edge cases, documents and scripts.
+- Requests are answered before they leave the browser, so overriding a POST has no side effects on the server.
+- Each tab's DevTools page holds a port open while overrides are on. When it closes, the debugger is detached.
+
+**Non-goals.** Live request interception, environments, sync, accounts, proxy/TLS options.
