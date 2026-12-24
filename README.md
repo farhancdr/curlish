@@ -106,6 +106,8 @@ A request opened from DevTools brings its original response along. Change someth
 
 Press the arrow beside **Copy as cURL** to copy the request as JavaScript, Python or PowerShell.
 
+<img src="docs/images/copy.png" width="558" alt="The copy menu, offering cURL, JavaScript, Python and PowerShell">
+
 ### Save a request
 
 Press **Save**, or <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>S</kbd>, and give it a name and an optional folder. An open
@@ -125,6 +127,8 @@ Values are matched by name and site, and cookies you added yourself are kept.
 If the token in the Auth tab is a JWT, its contents and expiry are shown below it. The tab says *expired* when it is.
 The token is decoded on your computer, and its signature isn't checked.
 
+<img src="docs/images/token.png" width="508" alt="The Auth tab, showing the contents of a token that expired 12 minutes ago and a Refresh login button">
+
 ### Back up or share saved requests
 
 Press **Export** beside *Saved* to get a file with all your saved requests, and **Import** to add one. Requests you
@@ -132,6 +136,8 @@ already have are skipped.
 
 Cookies, tokens and passwords are left out unless you tick the box. Curlish recognises them by name, so check the file
 before sharing it if your URLs or bodies hold other private data.
+
+<img src="docs/images/export.png" width="440" alt="The export dialog, with a tick box to include cookies, tokens and passwords">
 
 ### Override a response
 
