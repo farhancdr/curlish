@@ -11,6 +11,7 @@ A small, private request editor that lives in Chrome.
 ![Manifest V3](https://img.shields.io/badge/Chrome-Manifest_V3-0b7a70)
 ![Dependencies: none](https://img.shields.io/badge/dependencies-none-0b7a70)
 ![Build step: none](https://img.shields.io/badge/build_step-none-0b7a70)
+[![License: MIT](https://img.shields.io/badge/license-MIT-0b7a70)](LICENSE)
 
 [Install](#install) · [Usage](#usage) · [Privacy](#privacy-and-permissions) · [Limitations](#limitations) · [Development](#development)
 
@@ -117,3 +118,7 @@ npm test
 
 Bug reports and ideas are welcome in [Issues](https://github.com/farhancdr/curlish/issues). For a cURL command that
 isn't read correctly, include the command with any tokens removed.
+
+## License
+
+[MIT](LICENSE)
