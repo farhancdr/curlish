@@ -31,4 +31,12 @@ Also pick up any network request from the current page and repeat it with change
 - Requests are answered before they leave the browser, so overriding a POST has no side effects on the server.
 - Each tab's DevTools page holds a port open while overrides are on. When it closes, the debugger is detached.
 
+**Added in 1.3**
+- Compare: a line diff (Myers) of formatted JSON or text. DevTools passes the original response to the editor through
+  session storage, up to 2 MB. Responses are kept in memory only, so they are gone after a reload.
+- Copy as code: JavaScript, Python and PowerShell. JSON is written as a literal only when that loses nothing.
+- Tokens: JWTs are decoded, not verified.
+- Export and import: one JSON file. Logins are emptied by default, but names are kept so Refresh login can fill them in.
+  Imported files are rebuilt field by field, never trusted as they are.
+
 **Non-goals.** Live request interception, environments, sync, accounts, proxy/TLS options.

@@ -95,6 +95,17 @@ Change anything, then press **Send** or <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>En
 > Chrome tells Curlish only the URL you clicked in the Network tab. If several different requests used that URL,
 > the latest one opens, with a note. The Curlish tab always opens the exact request you pick.
 
+### Compare responses
+
+A request opened from DevTools brings its original response along. Change something, press **Send**, then open
+**Compare** to see what's different. You can compare with the original or with the previous response.
+
+<img src="docs/images/compare.png" width="560" alt="The Compare tab, showing the lines that changed between the first response and the new one">
+
+### Copy as code
+
+Press the arrow beside **Copy as cURL** to copy the request as JavaScript, Python or PowerShell.
+
 ### Save a request
 
 Press **Save**, or <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>S</kbd>, and give it a name and an optional folder. An open
@@ -108,6 +119,19 @@ Press **Refresh login** in the Cookies or Auth tab. It's also offered when a res
 - **Tokens** come from requests DevTools has recorded. Keep DevTools open on the site while it loads some data.
 
 Values are matched by name and site, and cookies you added yourself are kept.
+
+### Look inside a token
+
+If the token in the Auth tab is a JWT, its contents and expiry are shown below it. The tab says *expired* when it is.
+The token is decoded on your computer, and its signature isn't checked.
+
+### Back up or share saved requests
+
+Press **Export** beside *Saved* to get a file with all your saved requests, and **Import** to add one. Requests you
+already have are skipped.
+
+Cookies, tokens and passwords are left out unless you tick the box. Curlish recognises them by name, so check the file
+before sharing it if your URLs or bodies hold other private data.
 
 ### Override a response
 

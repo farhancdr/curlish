@@ -49,7 +49,8 @@ chrome.devtools.network.onNavigated.addListener(() => {
 
 // Adds "Open using Curlish" to the right-click menu of the Network tab.
 chrome.devtools.panels.setOpenResourceHandler((resource) => {
-  openRequest(requestForUrl(resource.url, seen)).catch((error) => console.error('Curlish:', error));
+  const { request, entry } = requestForUrl(resource.url, seen);
+  openRequest(request, entry).catch((error) => console.error('Curlish:', error));
 });
 
 chrome.devtools.panels.create('Curlish', 'icons/32.png', 'panel.html', (panel) => {

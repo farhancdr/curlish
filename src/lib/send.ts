@@ -2,7 +2,7 @@ import type { ApiRequest, Header } from './request.ts';
 import { buildUrl, effectiveHeaders, isTransportHeader, textBody, withScheme } from './request.ts';
 
 // fetch() refuses to set these, so a declarativeNetRequest rule sets them instead.
-const FORBIDDEN = /^(accept-charset|accept-encoding|access-control-request-.*|cookie2?|date|dnt|origin|permissions-policy|referer|user-agent|via|proxy-.*|sec-.*)$/i;
+export const FORBIDDEN = /^(accept-charset|accept-encoding|access-control-request-.*|cookie2?|date|dnt|origin|permissions-policy|referer|user-agent|via|proxy-.*|sec-.*)$/i;
 
 export interface ApiResponse {
   status: number;

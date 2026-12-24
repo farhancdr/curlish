@@ -14,7 +14,7 @@ const typeOf = (entry: Entry) => entry._resourceType ?? '';
 const isApi = (entry: Entry) => /^(fetch|xhr)$/i.test(typeOf(entry));
 
 async function openInEditor(entry: Entry): Promise<void> {
-  try { await openRequest(fromHar(entry)); } catch (error) { toast(`Couldn't open the request: ${messageOf(error)}`); }
+  try { await openRequest(fromHar(entry), entry); } catch (error) { toast(`Couldn't open the request: ${messageOf(error)}`); }
 }
 
 const ACTIONS: Record<string, (entry: Entry) => Promise<void>> = {

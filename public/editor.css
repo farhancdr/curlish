@@ -25,6 +25,12 @@ aside { display: flex; flex-direction: column; min-height: 0; padding: 14px 10px
 
 main { display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 14px; gap: 10px; }
 #bar { display: flex; gap: 8px; }
+.joined { display: flex; }
+.joined button:first-child { border-radius: 6px 0 0 6px; }
+.joined button:last-child { border-radius: 0 6px 6px 0; border-left: 0; padding: 6px 8px; }
+#copy-menu { position: fixed; margin: 0; padding: 4px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--text); box-shadow: 0 6px 20px rgb(0 0 0 / .18); }
+#copy-menu button { display: block; width: 100%; border: 0; background: none; text-align: left; }
+#copy-menu button:hover, #copy-menu button:focus-visible { background: var(--hover); }
 #bar input { height: 38px; border: 1px solid var(--line); background: var(--surface); border-radius: 6px; padding: 0 10px; font-family: var(--mono); }
 #method { width: 104px; font-weight: 600; }
 #url { flex: 1; min-width: 0; }
@@ -78,6 +84,22 @@ section { display: flex; flex-direction: column; min-height: 0; min-width: 0; ba
 .code textarea::selection { background: color-mix(in srgb, var(--accent) 30%, transparent); }
 .j-key { color: var(--put); } .j-string { color: var(--get); } .j-number { color: var(--post); } .j-word { color: var(--patch); }
 
+.token { display: grid; gap: 8px; padding: 0 12px 14px; }
+.token:empty { display: none; }
+.token p button { margin-left: 8px; color: var(--text); }
+.token h3 { margin: 4px 0 0; font-size: 12px; font-weight: 600; color: var(--muted); }
+.token pre { margin: 0; padding: 10px; border-radius: 6px; background: var(--sunken); font: 12px/1.6 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.token summary, .header-changes summary { cursor: pointer; color: var(--muted); }
+.token details pre { margin-top: 8px; }
+
+.diff { padding: 8px 0; font: 12px/1.6 var(--mono); border-bottom: 1px solid var(--line); }
+.diff div { padding: 0 12px 0 calc(12px + 2ch); text-indent: -2ch; white-space: pre-wrap; overflow-wrap: anywhere; }
+.diff .removed { background: light-dark(#fdecec, #3a2023); }
+.diff .added { background: light-dark(#e3f6ec, #163226); }
+.diff button { display: block; margin: 4px 0; padding: 4px 12px; width: 100%; text-align: left; font-family: system-ui, sans-serif; background: var(--sunken); }
+.header-changes { padding: 10px 0; }
+.header-changes summary { padding: 0 12px; }
+
 .empty { margin: auto; padding: 24px; text-align: center; max-width: 340px; }
 .empty h2 { font-size: 14px; margin-bottom: 4px; }
 .empty button { margin-top: 14px; }
@@ -102,6 +124,9 @@ dialog.small { width: min(440px, 92vw); }
 dialog.small label { display: grid; gap: 4px; margin-top: 12px; color: var(--muted); }
 dialog.small input { height: 34px; border: 1px solid var(--line); border-radius: 6px; background: var(--sunken); color: var(--text); padding: 0 10px; }
 dialog.small .hint { margin-top: 12px; }
+dialog.small label.check { display: flex; align-items: center; gap: 8px; color: var(--text); }
+dialog.small .check input { height: auto; accent-color: var(--accent); margin: 0; }
+#export-form .actions { margin-top: 16px; }
 button.danger { color: var(--delete); margin-right: auto; }
 .note.login { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--warn-bg); color: var(--text); }
 

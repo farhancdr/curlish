@@ -298,6 +298,13 @@ export function parseCurl(source: string): ApiRequest {
 
 const quote = (text: string) => `'${text.replace(/'/g, "'\\''")}'`;
 
+/** The headers to write in copied code. The Content-Type Curlish adds by itself is left out when there is no body. */
+export function headersToCopy(req: ApiRequest): Header[] {
+  if (textBody(req) || req.body.mode === 'multipart') return effectiveHeaders(req);
+  const own = req.headers.some((h) => h.enabled && h.key.trim().toLowerCase() === 'content-type');
+  return effectiveHeaders(req).filter(([name]) => own || name !== 'Content-Type');
+}
+
 export function toCurl(req: ApiRequest): string {
   const url = withScheme(buildUrl(req));
   const parts = [`curl ${/[[\]{}]/.test(url) ? '--globoff ' : ''}${quote(url)}`];
@@ -306,8 +313,7 @@ export function toCurl(req: ApiRequest): string {
   const implied = text || multipart ? 'POST' : 'GET';
   if (req.method === 'HEAD') parts.push('--head');
   else if (req.method !== implied) parts.push(`-X ${quote(req.method)}`);
-  for (const [name, value] of effectiveHeaders(req)) {
-    if (name === 'Content-Type' && !text && !multipart && !req.headers.some((h) => h.enabled && h.key === name)) continue;
+  for (const [name, value] of headersToCopy(req)) {
     parts.push(name === 'Cookie' ? `-b ${quote(value)}` : `-H ${quote(value ? `${name}: ${value}` : `${name};`)}`);
   }
   if (text) parts.push(`--data-raw ${quote(text)}`);

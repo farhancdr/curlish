@@ -34,6 +34,11 @@ export async function putSaved({ id, name, folder, req }: SaveInput): Promise<Sa
   return entry;
 }
 
+export async function addSaved(added: Omit<SavedEntry, 'id'>[]): Promise<void> {
+  const entries = added.map((entry) => ({ ...entry, id: crypto.randomUUID() }));
+  await chrome.storage.local.set({ [KEY]: [...await loadSaved(), ...entries] });
+}
+
 export async function deleteSaved(id: string): Promise<void> {
   await chrome.storage.local.set({ [KEY]: (await loadSaved()).filter((e) => e.id !== id) });
 }

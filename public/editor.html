@@ -12,7 +12,8 @@
     <header class="brand"><img src="icons/48.png" alt="" width="24" height="24"><h1>Curlish</h1></header>
     <button id="import" class="wide">Paste cURL</button>
     <div id="lists">
-    <div class="side-head"><h2>Saved</h2></div>
+    <div class="side-head"><h2>Saved</h2><span><button id="import-saved" class="link">Import</button><button id="export" class="link" hidden>Export</button></span></div>
+    <input id="import-file" type="file" accept=".json,application/json" hidden>
     <div id="saved"></div>
     <p id="saved-empty" class="hint">Press Save to keep a request here.</p>
     <div class="side-head"><h2>History</h2><button id="clear-history" class="link" hidden>Clear</button></div>
@@ -28,7 +29,11 @@
       <input id="url" aria-label="URL" placeholder="Enter a URL, or paste a cURL command" spellcheck="false" autocomplete="off">
       <button id="send" class="primary">Send</button>
       <button id="save" type="button">Save</button>
-      <button id="copy" type="button">Copy as cURL</button>
+      <span class="joined">
+        <button id="copy" type="button">Copy as cURL</button>
+        <button id="copy-more" type="button" popovertarget="copy-menu" aria-label="Copy as code" title="Copy as code">▾</button>
+      </span>
+      <div id="copy-menu" popover role="menu" aria-label="Copy as"></div>
     </form>
     <div id="warnings" role="status"></div>
 
@@ -63,6 +68,18 @@
         <button id="save-cancel" type="button">Cancel</button>
         <button id="save-new" type="button">Save as new</button>
         <button id="save-ok" class="primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="export-dialog" class="small">
+    <form id="export-form">
+      <h2 id="export-title">Export requests</h2>
+      <p class="hint">Saves them as a file, for a backup or to share. Others can add it with Import.</p>
+      <label class="check"><input id="export-login" type="checkbox"> Include cookies, tokens and passwords</label>
+      <p class="hint">Without this, values with names like "token" or "password" are emptied. Anything private under another name, or in a URL path, stays in the file.</p>
+      <div class="actions">
+        <button id="export-cancel" type="button">Cancel</button>
+        <button id="export-ok" class="primary">Export</button>
       </div>
     </form>
   </dialog>
