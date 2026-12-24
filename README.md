@@ -11,6 +11,7 @@ A small, private request editor that lives in Chrome.
 ![Manifest V3](https://img.shields.io/badge/Chrome-Manifest_V3-0b7a70)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-0b7a70)
 ![Runtime dependencies: none](https://img.shields.io/badge/runtime_dependencies-none-0b7a70)
+[![Latest release](https://img.shields.io/github/v/release/farhancdr/curlish?color=0b7a70)](https://github.com/farhancdr/curlish/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-0b7a70)](LICENSE)
 
 [Install](#install) · [Usage](#usage) · [Privacy](#privacy-and-permissions) · [Limitations](#limitations) · [Development](#development)
@@ -40,18 +41,32 @@ A small, private request editor that lives in Chrome.
 
 ## Install
 
-Curlish isn't on the Chrome Web Store, so build it from source. You need Chrome 118 or later and Node.js 24 or later.
+You need Chrome 118 or later. Curlish isn't on the Chrome Web Store, so you load it yourself:
 
-1. Get the code and build it:
-   ```bash
-   git clone https://github.com/farhancdr/curlish.git
-   cd curlish
-   npm install
-   npm run build
-   ```
+1. Download [**curlish.zip**](https://github.com/farhancdr/curlish/releases/latest/download/curlish.zip) and unzip it.
+   Keep the `curlish` folder somewhere permanent, because Chrome loads the extension from there.
 2. Open `chrome://extensions` and turn on **Developer mode**.
-3. Click **Load unpacked** and choose the **`dist`** folder inside `curlish`.
+3. Click **Load unpacked** and choose the `curlish` folder.
 4. If DevTools was already open, close and reopen it.
+
+**To update,** replace the contents of that folder with the new version and press the reload icon on the extension's
+card. Your saved requests are kept as long as the folder stays in the same place.
+
+<details>
+<summary>Build it from source instead</summary>
+
+You need Node.js 24 or later.
+
+```bash
+git clone https://github.com/farhancdr/curlish.git
+cd curlish
+npm install
+npm run build
+```
+
+Then load the `dist` folder in step 3.
+
+</details>
 
 ## Usage
 
@@ -163,6 +178,16 @@ also close and reopen DevTools.
 | `src/lib/open.ts`, `src/lib/messages.ts` | Hand requests from DevTools to the editor |
 | `src/lib/dom.ts` | Small helpers for building the page |
 | `dist/` | The built extension. Generated, so don't edit it. |
+
+### Release a new version
+
+1. Change `version` in `public/manifest.json`, then commit and push it.
+2. Push a tag with the same number:
+   ```bash
+   git tag v1.2.1 && git push origin v1.2.1
+   ```
+
+GitHub Actions then runs the tests, builds the extension and publishes a release with `curlish.zip`.
 
 Bug reports and ideas are welcome in [Issues](https://github.com/farhancdr/curlish/issues). For a cURL command that
 isn't read correctly, include the command with any tokens removed.

@@ -1,0 +1,42 @@
+# Pushing a tag such as v1.2.0 builds the extension and publishes it as a release with a ready-to-load zip.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write # to create the release
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Check that the tag matches the manifest
+        run: |
+          version="v$(jq -r .version public/manifest.json)"
+          if [ "$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::The tag is $GITHUB_REF_NAME, but public/manifest.json says $version."
+            exit 1
+          fi
+
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+
+      - name: Zip the extension
+        run: |
+          mv dist curlish
+          zip -r curlish.zip curlish
+
+      - name: Publish the release
+        run: gh release create "$GITHUB_REF_NAME" curlish.zip --verify-tag --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
