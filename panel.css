@@ -20,3 +20,8 @@ tr:hover td.a button, tr:focus-within td.a button { opacity: 1; }
 #menu { position: fixed; min-width: 190px; padding: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 7px; box-shadow: 0 6px 20px rgb(0 0 0 / .22); }
 #menu button { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 5px 10px; border-radius: 4px; }
 #menu button:hover, #menu button:focus { background: var(--accent); color: var(--on-accent); outline: none; }
+/* DevTools docked to the side: keep the room for the URL. Right-click still has every action. */
+@media (max-width: 640px) {
+  :is(th, td):nth-child(n+4) { display: none; }
+  .m { width: 70px; } .s { width: 56px; }
+}

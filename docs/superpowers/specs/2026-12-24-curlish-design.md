@@ -4,8 +4,9 @@
 Also pick up any network request from the current page and repeat it with changes.
 
 **Approaches considered**
-- Item in the Network tab's right-click menu: what was asked for, but Chrome has no API for it.
-- **DevTools "Curlish" tab with its own right-click menu (chosen).** Same requests, same gesture.
+- **Item in the Network tab's right-click menu (added after the first version).** `setOpenResourceHandler` adds
+  "Open using Curlish". It passes only the URL, so the request is looked up among those recorded.
+- **DevTools "Curlish" tab with its own right-click menu (chosen first).** Always knows the exact request.
 - Paste only, via Chrome's "Copy as cURL": works too, but takes more steps on its own.
 
 **Design**

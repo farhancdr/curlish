@@ -1,5 +1,6 @@
 import { toCurl } from './src/curl.js';
 import { $, copyText, el, toast } from './src/dom.js';
+import { openRequest } from './src/open.js';
 import { fromHar } from './src/request.js';
 
 let source;
@@ -10,9 +11,7 @@ const typeOf = (entry) => entry._resourceType ?? '';
 const isApi = (entry) => /^(fetch|xhr)$/i.test(typeOf(entry));
 
 async function openInEditor(entry) {
-  const result = await chrome.runtime.sendMessage({ type: 'open-request', request: fromHar(entry) })
-    .catch((error) => ({ error: error.message }));
-  if (!result?.ok) toast(`Couldn't open the request: ${result?.error ?? 'reopen DevTools and try again'}`);
+  try { await openRequest(fromHar(entry)); } catch (error) { toast(`Couldn't open the request: ${error.message}`); }
 }
 
 const ACTIONS = {
